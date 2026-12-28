@@ -36,7 +36,7 @@
   },
   "devDependencies": {
     "@capacitor/cli": "^8.5.3",
-    "@tailwindcss/vite": "^4.3.1",
+    "@tailwindcss/vite": "^4.3.5",
     "@vitejs/plugin-vue": "^6.0.7",
     "@vue/tsconfig": "^0.9.1",
     "tailwindcss": "^4.3.3",
