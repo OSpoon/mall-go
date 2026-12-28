@@ -18,7 +18,7 @@
     "@api-starter-kit/assistant-shell": "workspace:*",
     "@api-starter-kit/backend": "workspace:*",
     "@api-starter-kit/ui": "workspace:*",
-    "@capacitor/android": "^8.5.3",
+    "@capacitor/android": "^9.2.1",
     "@capacitor/camera": "^8.1.0",
     "@capacitor/core": "^8.5.3",
     "@capacitor/ios": "^8.5.3",
