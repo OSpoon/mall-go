@@ -1,0 +1,47 @@
+services:
+  backend:
+    environment:
+      APP_URL: https://${CADDY_DOMAIN:?Set CADDY_DOMAIN in docker/.env}
+      GITHUB_OAUTH_FRONTEND_URL: https://${CADDY_DOMAIN}/login
+
+  ai-automation-worker:
+    environment:
+      APP_URL: https://${CADDY_DOMAIN:?Set CADDY_DOMAIN in docker/.env}
+
+  frontend:
+    build:
+      args:
+        VITE_API_URL: ''
+        VITE_PUBLIC_URL: https://${CADDY_DOMAIN:?Set CADDY_DOMAIN in docker/.env}/
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    environment:
+      CADDY_DOMAIN: ${CADDY_DOMAIN:?Set CADDY_DOMAIN in docker/.env}
+    ports:
+      - '80:80'
+      - '443:443'
+    volumes:
+      - ./docker/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    logging:
+      driver: json-file
+      options:
+        max-size: '20m'
+        max-file: '5'
+    deploy:
+      resources:
+        limits:
+          cpus: '0.5'
+          memory: 256M
+    depends_on:
+      frontend:
+        condition: service_healthy
+      ai-automation-worker:
+        condition: service_started
+
+volumes:
+  caddy-data:
+  caddy-config:

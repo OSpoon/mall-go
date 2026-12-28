@@ -1,0 +1,26 @@
+# AI Assistant Desktop
+
+This Tauri package provides the native window and platform integrations for `assistant-web`. It does not implement a separate UI or AI runtime.
+
+## Development and build
+
+Start the backend, then start the Web client and desktop shell in separate terminals:
+
+```bash
+pnpm --dir apps/assistant-web dev
+pnpm --dir apps/assistant-desktop dev
+```
+
+Tauri connects to the Web client at `https://localhost:17070`. The desktop package commands are `dev`, `build`, and `build:app`; its typecheck, lint, test, and format scripts run the corresponding Cargo checks. See the [development guide](../../docs/development.md).
+
+- Production builds bundle the assistant-web `dist/` output.
+- Select an API server on first launch. The app checks `/api/v1/health/ready` before saving the origin. Switching servers clears the login token.
+- Remote servers require HTTPS. For local development, use `https://localhost:13333` and allow `https://localhost:17070` in backend `CORS_ORIGIN`.
+
+The packaged app supports email/password and 2FA. GitHub OAuth is hidden until a native callback flow is available. Automatic updates are not configured; releases require platform signing and distribution setup.
+
+The login screen can remember one account per installation when selected. Credentials are stored in the operating system's secure credential store and are only filled for the configured server origin. Unchecking the option and completing a login removes saved credentials for that server. Linux requires an available Secret Service provider.
+
+The usage summary can open a transparent, always-on-top receipt window. It reuses the Web receipt's display and export actions, with platform-specific window placement.
+
+On macOS, the app declares the microphone usage description for voice recording. Keep Tauri permissions and the Content Security Policy limited to the integrations the app uses. Desktop constraints are in [`AGENTS.md`](AGENTS.md); shared UI and AI behavior are documented in the [assistant-web README](../assistant-web/README.md).

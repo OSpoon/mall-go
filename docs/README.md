@@ -1,0 +1,36 @@
+# 文档总览
+
+## 开始与开发
+
+| 文档                                         | 用途                                          |
+| -------------------------------------------- | --------------------------------------------- |
+| [快速开始](getting-started.md)               | 安装依赖、配置本地环境、启动 backend 和管理端 |
+| [工程开发指南](development.md)               | 应用命令、检查和发布入口                      |
+| [模板能力与包架构](template-capabilities.md) | `packages/` 能力分层与新项目保留/舍去清单     |
+| [产品扩展指南](customization.md)             | 从业务需求组织 feature、页面、API 和权限      |
+
+## 部署与治理
+
+| 文档                                      | 用途                                        |
+| ----------------------------------------- | ------------------------------------------- |
+| [部署指南](deployment.md)                 | Docker Compose、环境配置、更新、备份和排障  |
+| [iOS 实机测试签名](mobile-ios-signing.md) | Personal Team profile 与 Codemagic 签名文件 |
+| [安全与治理](security.md)                 | 认证、授权、凭据、审计和 AI 安全边界        |
+| [API 指南](api.md)                        | OpenAPI 入口、鉴权约定和接口变更流程        |
+
+## 功能与实现参考
+
+- [AI 助手能力](ai-assistant-capabilities.md)：客户端与渠道的能力边界。
+- [AI 助手架构](ai-assistant-architecture.md)：Agent、工具、提示词维护入口、会话和流式接口。
+- [知识库实现说明](knowledge-base.md)：文档管理、检索、权限和审计。
+- [外部只读数据连接（NL2SQL）](nl2sql.md)：外部数据源管理、表与字段说明导出/导入、AI 自动选库问数与安全边界。
+- [渠道 Bot 指南](reference/ai-channel-bots.md)：接入、配置和排障。
+- [Agent 工具验证](ai-agent-tool-verification.md)：工具、确认和技能管理的端到端验证。
+
+## 应用说明
+
+- [独立助手 Web](../apps/assistant-web/README.md)
+- [桌面端](../apps/assistant-desktop/README.md)
+- [移动端助手](../apps/assistant-mobile/README.md)
+- [Chrome 扩展](../apps/assistant-extension/README.md)
+- [移动端身份验证器](../apps/authenticator-mobile/README.md)

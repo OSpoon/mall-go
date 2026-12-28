@@ -1,0 +1,70 @@
+{
+  "$schema": "https://turbo.build/schema.json",
+  "ui": "tui",
+  "tasks": {
+    "build": {
+      "dependsOn": ["^build"],
+      "outputs": ["build/**", "dist/**", ".adonisjs/**"],
+      "env": [
+        "NODE_ENV",
+        "APP_KEY",
+        "APP_URL",
+        "DB_DATABASE",
+        "DB_HOST",
+        "DB_PASSWORD",
+        "DB_PORT",
+        "DB_USER",
+        "HOST",
+        "PORT",
+        "TZ",
+        "LOG_LEVEL",
+        "VITE_API_URL"
+      ]
+    },
+    "dev": {
+      "dependsOn": ["^build"],
+      "cache": false,
+      "persistent": true,
+      "with": ["@api-starter-kit/backend#automation:worker"]
+    },
+    "automation:worker": {
+      "cache": false,
+      "persistent": true
+    },
+    "bot": {
+      "cache": false,
+      "persistent": true
+    },
+    "bot:wecom": {
+      "cache": false,
+      "persistent": true
+    },
+    "bot:feishu": {
+      "cache": false,
+      "persistent": true
+    },
+    "bot:dingtalk": {
+      "cache": false,
+      "persistent": true
+    },
+    "test": {
+      "cache": false
+    },
+    "lint": {
+      "outputs": []
+    },
+    "lint:check": {
+      "outputs": []
+    },
+    "format": {
+      "outputs": [],
+      "cache": false
+    },
+    "format:check": {
+      "outputs": []
+    },
+    "typecheck": {
+      "outputs": []
+    }
+  }
+}

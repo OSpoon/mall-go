@@ -1,0 +1,140 @@
+import { BaseModel, column } from '@adonisjs/lucid/orm'
+import type {
+  AiChatCitation,
+  AiChatRole,
+  AiChatTimelineItem,
+} from '@api-starter-kit/ai-chat-contract'
+import { DateTime } from 'luxon'
+
+import type { AgentSessionState } from '#ai/agent'
+import { isRecord as isJsonRecord } from '#support/is_record'
+
+export type { AiChatCitation, AiChatRole }
+export type AiChatRuntimeDetail = AiChatTimelineItem
+
+export function isCitation(value: unknown): value is AiChatCitation {
+  return (
+    isJsonRecord(value) &&
+    typeof value.documentId === 'number' &&
+    typeof value.chunkId === 'number' &&
+    typeof value.title === 'string' &&
+    typeof value.excerpt === 'string'
+  )
+}
+
+function isRuntimeDetail(value: unknown): value is AiChatRuntimeDetail {
+  if (!isJsonRecord(value)) return false
+  if (value.kind === 'model_text') {
+    return (
+      typeof value.callId === 'string' &&
+      typeof value.text === 'string' &&
+      (value.startedAt === undefined || typeof value.startedAt === 'number') &&
+      (value.durationMs === undefined || typeof value.durationMs === 'number')
+    )
+  }
+  if (value.kind === 'tool') {
+    return (
+      typeof value.name === 'string' &&
+      ['running', 'done', 'error'].includes(value.state as string) &&
+      (value.callId === undefined || typeof value.callId === 'string') &&
+      (value.startedAt === undefined || typeof value.startedAt === 'number') &&
+      (value.displayName === undefined || typeof value.displayName === 'string') &&
+      (value.durationMs === undefined || typeof value.durationMs === 'number') &&
+      (value.message === undefined || typeof value.message === 'string') &&
+      (value.phase === undefined || typeof value.phase === 'string') &&
+      (value.errorCode === undefined || typeof value.errorCode === 'string') &&
+      (value.detail === undefined || isJsonRecord(value.detail))
+    )
+  }
+  if (value.kind === 'plan') {
+    return (
+      (value.turn === undefined || (Number.isInteger(value.turn) && (value.turn as number) > 0)) &&
+      (value.planType === undefined ||
+        ['task', 'confirmation'].includes(value.planType as string)) &&
+      Array.isArray(value.steps) &&
+      value.steps.every(isJsonRecord)
+    )
+  }
+  if (value.kind === 'phase') {
+    return (
+      ['preparing_agent', 'model_response'].includes(value.name as string) &&
+      ['running', 'done', 'error'].includes(value.state as string) &&
+      typeof value.callId === 'string' &&
+      typeof value.startedAt === 'number' &&
+      (value.durationMs === undefined || typeof value.durationMs === 'number') &&
+      (value.outcome === undefined ||
+        ['tool_call', 'final_response'].includes(value.outcome as string))
+    )
+  }
+  if (value.kind === 'run') {
+    return typeof value.durationMs === 'number' && isJsonRecord(value.usage)
+  }
+  return (
+    value.kind === 'confirmation' &&
+    typeof value.action === 'string' &&
+    (value.targetLabel === undefined || typeof value.targetLabel === 'string') &&
+    ['confirmed', 'failed', 'expired', 'cancelled'].includes(value.status as string) &&
+    typeof value.completedAt === 'string'
+  )
+}
+
+function consumeJsonArray<T>(
+  value: unknown,
+  columnName: string,
+  isItemValid: (item: unknown) => item is T
+): T[] {
+  const parsed = typeof value === 'string' ? JSON.parse(value) : value
+  if (!Array.isArray(parsed) || !parsed.every(isItemValid)) {
+    throw new TypeError(`Invalid JSON array in ai_chat_messages.${columnName}`)
+  }
+  return parsed
+}
+
+export default class AiChatMessage extends BaseModel {
+  static table = 'ai_chat_messages'
+
+  @column({ isPrimary: true })
+  declare id: number
+
+  @column()
+  declare conversationId: number
+
+  @column()
+  declare role: AiChatRole
+
+  @column()
+  declare content: string
+
+  @column()
+  declare imageData: Buffer | null
+
+  @column()
+  declare imageMimeType: string | null
+
+  @column()
+  declare pdfName: string | null
+
+  @column({
+    prepare: (citations: AiChatCitation[] | null | undefined) => JSON.stringify(citations ?? []),
+    consume: (value: unknown) => consumeJsonArray(value, 'citations', isCitation),
+  })
+  declare citations: AiChatCitation[]
+
+  @column({
+    prepare: (details: AiChatRuntimeDetail[] | null | undefined) => JSON.stringify(details ?? []),
+    consume: (value: unknown) => consumeJsonArray(value, 'runtime_details', isRuntimeDetail),
+  })
+  declare runtimeDetails: AiChatRuntimeDetail[]
+
+  @column({
+    prepare: (messages: AgentSessionState | null | undefined) =>
+      messages ? JSON.stringify(messages) : null,
+  })
+  declare agentContext: AgentSessionState | null
+
+  @column.dateTime({ autoCreate: true })
+  declare createdAt: DateTime
+
+  @column.dateTime({ autoCreate: true, autoUpdate: true })
+  declare updatedAt: DateTime
+}
