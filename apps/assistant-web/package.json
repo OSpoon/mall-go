@@ -23,7 +23,7 @@
     "@api-starter-kit/assistant-shell": "workspace:*",
     "@api-starter-kit/backend": "workspace:*",
     "@api-starter-kit/ui": "workspace:*",
-    "@comark/vue": "^0.9.1",
+    "@comark/vue": "^0.11.0",
     "@lucide/vue": "^1.21.0",
     "@tauri-apps/api": "^2.13.0",
     "@tuyau/core": "^1.2.2",
