@@ -36,7 +36,7 @@
     "@api-starter-kit/ai-chat-contract": "workspace:*",
     "@api-starter-kit/api-client": "workspace:*",
     "@api-starter-kit/ui": "workspace:*",
-    "@comark/vue": "^0.9.1",
+    "@comark/vue": "^0.11.0",
     "@lucide/vue": "^1.21.0",
     "html-to-image": "^1.11.13",
     "vue-sonner": "^2.0.9"
